@@ -1,0 +1,6 @@
+test origins: 358 | scored hours: 8592
+  SARIMAX base: val MAE   4202.0 AIC -103879.0 (38s)
+  SARIMAX rich: val MAE   2465.7 AIC -108536.9 (42s)
+  SARIMAX rich_s24: val MAE   2748.7 AIC -116235.1 (185s)
+saved sarimax (spec rich)
+saved sarimax_actualwx (spec rich)

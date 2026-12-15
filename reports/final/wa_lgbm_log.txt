@@ -1,0 +1,3 @@
+week-ahead: train origins 50,609, val days 358, test days 358
+LightGBM: 767,676 rows, best iter 266, 24s, saved wa_lgbm
+exit 0

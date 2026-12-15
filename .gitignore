@@ -1,0 +1,20 @@
+.env
+.venv/
+data/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+submission/**/*.csv
+submission/**/*.json
+submission/*.zip
+tools/docx/node_modules/
+
+# Not published: course submission bundle (large media), local tooling, internal notes
+submission/
+tools/slides/node_modules/
+tools/docx/node_modules/
+.claude/
+CLAUDE.md
+*.pptx
+*.mp4
+~$*

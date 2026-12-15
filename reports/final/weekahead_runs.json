@@ -1,0 +1,38 @@
+{
+  "lgbm_params": {
+    "objective": "regression_l1",
+    "n_estimators": 5000,
+    "random_state": 42,
+    "verbose": -1,
+    "deterministic": true,
+    "subsample_freq": 1,
+    "learning_rate": 0.02,
+    "num_leaves": 255,
+    "min_child_samples": 200,
+    "subsample": 0.7,
+    "colsample_bytree": 0.8
+  },
+  "lgbm_best_iter": 266,
+  "lstm_config": {
+    "cell": "lstm",
+    "hidden": 256,
+    "layers": 2,
+    "dropout": 0.0,
+    "lr": 0.002,
+    "batch": 256
+  },
+  "lstm_val_history": [
+    3989.3,
+    4024.8,
+    4199.4,
+    4018.8,
+    4282.0,
+    3750.0,
+    3680.4,
+    3790.6,
+    4013.6,
+    3758.8,
+    4108.1,
+    4083.1
+  ]
+}

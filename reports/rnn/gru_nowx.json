@@ -1,0 +1,240 @@
+{
+  "run": "gru_nowx",
+  "config": {
+    "cell": "gru",
+    "weather": false,
+    "hidden": 128,
+    "layers": 2,
+    "dropout": 0.1,
+    "lr": 0.001,
+    "batch": 256,
+    "epochs": 40,
+    "patience": 6
+  },
+  "seed": 42,
+  "device": "mps",
+  "git_commit": "none (no repo yet)",
+  "timestamp_utc": "2026-10-31T21:07:22+00:00",
+  "origin_hour_utc": 5,
+  "input_hours": 168,
+  "horizon_hours": 24,
+  "weather_standardization": {},
+  "n_train_origins": 50925,
+  "n_val_days": 364,
+  "n_test_days": 358,
+  "test_first_target_utc": "2025-11-01 05:00:00+00:00",
+  "test_last_target_utc": "2026-10-25 04:00:00+00:00",
+  "best_val_MAE": 1808.6,
+  "epochs_run": 18,
+  "train_seconds": 406,
+  "history": [
+    {
+      "epoch": 1,
+      "train_l1_scaled": 0.10978,
+      "val_MAE": 2888.5
+    },
+    {
+      "epoch": 2,
+      "train_l1_scaled": 0.05383,
+      "val_MAE": 2694.9
+    },
+    {
+      "epoch": 3,
+      "train_l1_scaled": 0.04703,
+      "val_MAE": 2158.9
+    },
+    {
+      "epoch": 4,
+      "train_l1_scaled": 0.04343,
+      "val_MAE": 1922.6
+    },
+    {
+      "epoch": 5,
+      "train_l1_scaled": 0.04061,
+      "val_MAE": 2010.0
+    },
+    {
+      "epoch": 6,
+      "train_l1_scaled": 0.03929,
+      "val_MAE": 2045.0
+    },
+    {
+      "epoch": 7,
+      "train_l1_scaled": 0.03847,
+      "val_MAE": 1912.9
+    },
+    {
+      "epoch": 8,
+      "train_l1_scaled": 0.0371,
+      "val_MAE": 1811.8
+    },
+    {
+      "epoch": 9,
+      "train_l1_scaled": 0.03582,
+      "val_MAE": 1887.1
+    },
+    {
+      "epoch": 10,
+      "train_l1_scaled": 0.03539,
+      "val_MAE": 1948.2
+    },
+    {
+      "epoch": 11,
+      "train_l1_scaled": 0.03429,
+      "val_MAE": 1873.3
+    },
+    {
+      "epoch": 12,
+      "train_l1_scaled": 0.0323,
+      "val_MAE": 1808.6
+    },
+    {
+      "epoch": 13,
+      "train_l1_scaled": 0.03168,
+      "val_MAE": 1859.3
+    },
+    {
+      "epoch": 14,
+      "train_l1_scaled": 0.03127,
+      "val_MAE": 1846.0
+    },
+    {
+      "epoch": 15,
+      "train_l1_scaled": 0.03096,
+      "val_MAE": 1902.0
+    },
+    {
+      "epoch": 16,
+      "train_l1_scaled": 0.02969,
+      "val_MAE": 1854.1
+    },
+    {
+      "epoch": 17,
+      "train_l1_scaled": 0.02929,
+      "val_MAE": 1811.5
+    },
+    {
+      "epoch": 18,
+      "train_l1_scaled": 0.02905,
+      "val_MAE": 1837.5
+    }
+  ],
+  "test": {
+    "all": {
+      "rnn": {
+        "n": 8448,
+        "MAE": 1765.4,
+        "RMSE": 2535.7,
+        "MAPE_pct": 3.06,
+        "bias": 306.8
+      },
+      "naive_24h": {
+        "n": 8448,
+        "MAE": 2389.9,
+        "RMSE": 3337.8,
+        "MAPE_pct": 4.23,
+        "bias": 26.8
+      },
+      "naive_168h": {
+        "n": 8448,
+        "MAE": 4537.8,
+        "RMSE": 6190.9,
+        "MAPE_pct": 8.04,
+        "bias": 54.4
+      },
+      "ercot_DF": {
+        "n": 8448,
+        "MAE": 1104.0,
+        "RMSE": 1559.3,
+        "MAPE_pct": 1.93,
+        "bias": -248.4
+      }
+    },
+    "hottest_5pct": {
+      "rnn": {
+        "n": 419,
+        "MAE": 1732.9,
+        "RMSE": 2280.5,
+        "MAPE_pct": 2.04,
+        "bias": 844.3
+      },
+      "naive_24h": {
+        "n": 419,
+        "MAE": 1527.9,
+        "RMSE": 2151.2,
+        "MAPE_pct": 1.81,
+        "bias": 575.7
+      },
+      "naive_168h": {
+        "n": 419,
+        "MAE": 3150.5,
+        "RMSE": 5225.2,
+        "MAPE_pct": 3.68,
+        "bias": 1862.7
+      },
+      "ercot_DF": {
+        "n": 419,
+        "MAE": 1211.3,
+        "RMSE": 1534.9,
+        "MAPE_pct": 1.43,
+        "bias": -342.5
+      }
+    },
+    "coldest_5pct": {
+      "rnn": {
+        "n": 426,
+        "MAE": 3490.2,
+        "RMSE": 4164.8,
+        "MAPE_pct": 6.03,
+        "bias": 2819.2
+      },
+      "naive_24h": {
+        "n": 426,
+        "MAE": 5001.5,
+        "RMSE": 5926.9,
+        "MAPE_pct": 8.59,
+        "bias": 2321.0
+      },
+      "naive_168h": {
+        "n": 426,
+        "MAE": 7572.7,
+        "RMSE": 8859.3,
+        "MAPE_pct": 12.71,
+        "bias": 5835.2
+      },
+      "ercot_DF": {
+        "n": 426,
+        "MAE": 2197.6,
+        "RMSE": 3094.2,
+        "MAPE_pct": 3.73,
+        "bias": -1434.4
+      }
+    },
+    "rnn_MAE_by_horizon": [
+      800.1,
+      949.3,
+      1126.8,
+      1279.9,
+      1366.4,
+      1375.4,
+      1328.0,
+      1346.9,
+      1443.0,
+      1357.5,
+      1402.8,
+      1471.7,
+      1640.4,
+      1899.4,
+      2126.2,
+      2332.0,
+      2557.2,
+      2716.8,
+      2710.7,
+      2538.3,
+      2304.0,
+      2165.1,
+      2068.9,
+      1992.8
+    ]
+  }
+}

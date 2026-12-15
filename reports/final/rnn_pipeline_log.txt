@@ -1,0 +1,41 @@
+[lstm] device=mps train origins=50,897 val days=364 test days=358
+  trial 0: val MAE   1331.1 epochs 16 | {'cell': 'lstm', 'hidden': 64, 'layers': 2, 'dropout': 0.1, 'lr': 0.001, 'batch': 256} |   123s
+  trial 1: val MAE   1343.8 epochs 25 | {'cell': 'lstm', 'hidden': 256, 'layers': 1, 'dropout': 0.2, 'lr': 0.0005, 'batch': 256} |   526s
+  trial 2: val MAE   1372.0 epochs 19 | {'cell': 'lstm', 'hidden': 128, 'layers': 2, 'dropout': 0.2, 'lr': 0.002, 'batch': 512} |   836s
+  trial 3: val MAE   1185.2 epochs 25 | {'cell': 'lstm', 'hidden': 256, 'layers': 2, 'dropout': 0.0, 'lr': 0.002, 'batch': 256} |  1871s
+  trial 4: val MAE   1364.9 epochs 18 | {'cell': 'lstm', 'hidden': 128, 'layers': 1, 'dropout': 0.0, 'lr': 0.002, 'batch': 512} |  2040s
+  trial 5: val MAE   1370.4 epochs 17 | {'cell': 'lstm', 'hidden': 128, 'layers': 1, 'dropout': 0.2, 'lr': 0.001, 'batch': 256} |  2209s
+  trial 6: val MAE   1330.8 epochs 25 | {'cell': 'lstm', 'hidden': 128, 'layers': 1, 'dropout': 0.0, 'lr': 0.001, 'batch': 512} |  2443s
+  trial 7: val MAE   1407.2 epochs 25 | {'cell': 'lstm', 'hidden': 64, 'layers': 2, 'dropout': 0.2, 'lr': 0.0005, 'batch': 512} |  2631s
+[lstm] best config: {'cell': 'lstm', 'hidden': 256, 'layers': 2, 'dropout': 0.0, 'lr': 0.002, 'batch': 256} (val MAE 1185.2)
+  seed 43: val MAE   1418.5 |  3235s
+  seed 44: val MAE   1343.3 |  3760s
+[lstm] done in 3760s
+[gru] device=mps train origins=50,897 val days=364 test days=358
+  trial 0: val MAE   1243.7 epochs 12 | {'cell': 'gru', 'hidden': 64, 'layers': 2, 'dropout': 0.1, 'lr': 0.001, 'batch': 256} |   184s
+  trial 1: val MAE   1272.3 epochs 15 | {'cell': 'gru', 'hidden': 256, 'layers': 1, 'dropout': 0.2, 'lr': 0.0005, 'batch': 256} |   420s
+  trial 2: val MAE   1094.7 epochs 25 | {'cell': 'gru', 'hidden': 128, 'layers': 2, 'dropout': 0.2, 'lr': 0.002, 'batch': 512} |   768s
+  trial 3: val MAE   1094.4 epochs 13 | {'cell': 'gru', 'hidden': 256, 'layers': 2, 'dropout': 0.0, 'lr': 0.002, 'batch': 256} |  1238s
+  trial 4: val MAE   1268.7 epochs 16 | {'cell': 'gru', 'hidden': 128, 'layers': 1, 'dropout': 0.0, 'lr': 0.002, 'batch': 512} |  1329s
+  trial 5: val MAE   1212.7 epochs 11 | {'cell': 'gru', 'hidden': 128, 'layers': 1, 'dropout': 0.2, 'lr': 0.001, 'batch': 256} |  1417s
+  trial 6: val MAE   1262.4 epochs 14 | {'cell': 'gru', 'hidden': 128, 'layers': 1, 'dropout': 0.0, 'lr': 0.001, 'batch': 512} |  1496s
+  trial 7: val MAE   1274.9 epochs 21 | {'cell': 'gru', 'hidden': 64, 'layers': 2, 'dropout': 0.2, 'lr': 0.0005, 'batch': 512} |  1670s
+[gru] best config: {'cell': 'gru', 'hidden': 256, 'layers': 2, 'dropout': 0.0, 'lr': 0.002, 'batch': 256} (val MAE 1094.4)
+  seed 42: val MAE   1094.4 |  2142s
+  seed 43: val MAE   1292.5 |  2690s
+  seed 44: val MAE   1262.0 |  3055s
+[gru] done in 3055s
+[attn] device=mps train origins=50,897 val days=364 test days=358
+  trial 0: val MAE   1277.0 epochs 14 | {'cell': 'attn', 'hidden': 64, 'layers': 2, 'dropout': 0.1, 'lr': 0.001, 'batch': 256} |   112s
+  trial 1: val MAE   1281.5 epochs  8 | {'cell': 'attn', 'hidden': 256, 'layers': 1, 'dropout': 0.2, 'lr': 0.0005, 'batch': 256} |   262s
+  trial 2: val MAE   1293.4 epochs  8 | {'cell': 'attn', 'hidden': 128, 'layers': 2, 'dropout': 0.2, 'lr': 0.002, 'batch': 512} |   403s
+  trial 3: val MAE   1225.9 epochs 17 | {'cell': 'attn', 'hidden': 256, 'layers': 2, 'dropout': 0.0, 'lr': 0.002, 'batch': 256} |  1103s
+  trial 4: val MAE   1199.5 epochs 11 | {'cell': 'attn', 'hidden': 128, 'layers': 1, 'dropout': 0.0, 'lr': 0.002, 'batch': 512} |  1217s
+  trial 5: val MAE   1227.7 epochs 15 | {'cell': 'attn', 'hidden': 128, 'layers': 1, 'dropout': 0.2, 'lr': 0.001, 'batch': 256} |  1382s
+  trial 6: val MAE   1306.4 epochs 10 | {'cell': 'attn', 'hidden': 128, 'layers': 1, 'dropout': 0.0, 'lr': 0.001, 'batch': 512} |  1485s
+  trial 7: val MAE   1307.0 epochs 13 | {'cell': 'attn', 'hidden': 64, 'layers': 2, 'dropout': 0.2, 'lr': 0.0005, 'batch': 512} |  1587s
+[attn] best config: {'cell': 'attn', 'hidden': 128, 'layers': 1, 'dropout': 0.0, 'lr': 0.002, 'batch': 512} (val MAE 1199.5)
+  seed 43: val MAE   1236.8 |  1701s
+  seed 44: val MAE   1229.2 |  1867s
+[attn] done in 1867s
+week-ahead: train origins 50,609, val days 358, test days 358

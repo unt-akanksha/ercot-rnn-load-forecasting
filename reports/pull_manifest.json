@@ -1,0 +1,30 @@
+{
+  "pulled_at_utc": "2026-10-31T20:06:03+00:00",
+  "url": "https://api.eia.gov/v2/electricity/rto/region-data/data/",
+  "params": {
+    "frequency": "hourly",
+    "data[0]": "value",
+    "facets[respondent][]": "ERCO",
+    "facets[type][]": [
+      "D",
+      "DF"
+    ],
+    "sort[0][column]": "period",
+    "sort[0][direction]": "asc",
+    "sort[1][column]": "type",
+    "sort[1][direction]": "asc",
+    "length": 5000
+  },
+  "api_total": 137185,
+  "rows_saved": 137185,
+  "columns": [
+    "period",
+    "respondent",
+    "respondent-name",
+    "type",
+    "type-name",
+    "value",
+    "value-units"
+  ],
+  "file": "data/raw/eia930_erco_D_DF_hourly_20261031.csv"
+}

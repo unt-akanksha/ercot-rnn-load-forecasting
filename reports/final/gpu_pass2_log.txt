@@ -1,0 +1,19 @@
+[lstm] device=mps train origins=50,897 val days=364 test days=358
+[lstm] seed 42 retrained: val MAE 1185.2 (tuning best 1185.2) | 955s
+[attn] device=mps train origins=50,897 val days=364 test days=358
+[attn] seed 42 retrained: val MAE 1199.5 (tuning best 1199.5) | 113s
+week-ahead: train origins 50,609, val days 358, test days 358
+  LSTM ep  1 val MAE   3989.3 |    70s
+  LSTM ep  2 val MAE   4024.8 |   140s
+  LSTM ep  3 val MAE   4199.4 |   210s
+  LSTM ep  4 val MAE   4018.8 |   280s
+  LSTM ep  5 val MAE   4282.0 |   350s
+  LSTM ep  6 val MAE   3750.0 |   420s
+  LSTM ep  7 val MAE   3680.4 |   491s
+  LSTM ep  8 val MAE   3790.6 |   561s
+  LSTM ep  9 val MAE   4013.6 |   631s
+  LSTM ep 10 val MAE   3758.8 |   701s
+  LSTM ep 11 val MAE   4108.1 |   771s
+  LSTM ep 12 val MAE   4083.1 |   841s
+saved wa_lstm
+exit 0

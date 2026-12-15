@@ -1,0 +1,118 @@
+[lstm_wx_s42] device=mps train origins=50,897 val days=364 test days=358
+  ep  1 train L1 0.10274 | val MAE   2638.1 |    17s
+  ep  2 train L1 0.04643 | val MAE   2734.5 |    34s
+  ep  3 train L1 0.03980 | val MAE   2039.9 |    51s
+  ep  4 train L1 0.03329 | val MAE   2160.4 |    68s
+  ep  5 train L1 0.02750 | val MAE   1663.7 |    85s
+  ep  6 train L1 0.02850 | val MAE   1702.8 |   102s
+  ep  7 train L1 0.02575 | val MAE   1862.8 |   119s
+  ep  8 train L1 0.02414 | val MAE   1517.0 |   135s
+  ep  9 train L1 0.02361 | val MAE   1531.2 |   152s
+  ep 10 train L1 0.02187 | val MAE   1384.5 |   169s
+  ep 11 train L1 0.02241 | val MAE   1423.1 |   186s
+  ep 12 train L1 0.02098 | val MAE   1479.2 |   203s
+  ep 13 train L1 0.02065 | val MAE   1624.7 |   220s
+  ep 14 train L1 0.01797 | val MAE   1416.2 |   237s
+  ep 15 train L1 0.01734 | val MAE   1390.1 |   255s
+  ep 16 train L1 0.01719 | val MAE   1487.0 |   272s
+[lstm_wx_s42] TEST n=8448 h | actual_wx MAE 1518.4 | forecast_wx MAE 2184.2 | forecast_wx_biascorr MAE 1757.7 | naive_recent MAE 3161.3 | naive_168h MAE 4537.8 | ercot_DF MAE 1104.0
+[lstm_nowx_s42] device=mps train origins=50,897 val days=364 test days=358
+  ep  1 train L1 0.11835 | val MAE   3592.7 |    16s
+  ep  2 train L1 0.06707 | val MAE   3454.2 |    33s
+  ep  3 train L1 0.05805 | val MAE   2986.7 |    50s
+  ep  4 train L1 0.05361 | val MAE   2954.7 |    67s
+  ep  5 train L1 0.04983 | val MAE   2936.2 |    84s
+  ep  6 train L1 0.04834 | val MAE   3004.6 |   101s
+  ep  7 train L1 0.04698 | val MAE   2846.8 |   118s
+  ep  8 train L1 0.04582 | val MAE   2865.2 |   136s
+  ep  9 train L1 0.04412 | val MAE   3329.9 |   154s
+  ep 10 train L1 0.04348 | val MAE   2898.2 |   172s
+  ep 11 train L1 0.04150 | val MAE   2833.6 |   189s
+  ep 12 train L1 0.04099 | val MAE   3024.8 |   209s
+  ep 13 train L1 0.04055 | val MAE   2802.6 |   228s
+  ep 14 train L1 0.04040 | val MAE   2946.8 |   246s
+  ep 15 train L1 0.03926 | val MAE   2816.2 |   263s
+  ep 16 train L1 0.03869 | val MAE   2887.6 |   279s
+  ep 17 train L1 0.03722 | val MAE   2918.2 |   296s
+  ep 18 train L1 0.03690 | val MAE   2924.0 |   312s
+  ep 19 train L1 0.03637 | val MAE   2926.6 |   328s
+[lstm_nowx_s42] TEST n=8448 h | no_wx MAE 2641.6 | naive_recent MAE 3161.3 | naive_168h MAE 4537.8 | ercot_DF MAE 1104.0
+[lstm_wx_s43] device=mps train origins=50,897 val days=364 test days=358
+  ep  1 train L1 0.10868 | val MAE   2594.7 |    17s
+  ep  2 train L1 0.04649 | val MAE   2750.1 |    34s
+  ep  3 train L1 0.03937 | val MAE   1880.9 |    51s
+  ep  4 train L1 0.03181 | val MAE   2845.0 |    68s
+  ep  5 train L1 0.03006 | val MAE   1561.2 |    86s
+  ep  6 train L1 0.02840 | val MAE   1442.1 |   103s
+  ep  7 train L1 0.02463 | val MAE   1390.1 |   120s
+  ep  8 train L1 0.02278 | val MAE   1869.5 |   137s
+  ep  9 train L1 0.02271 | val MAE   1480.8 |   155s
+  ep 10 train L1 0.02385 | val MAE   1597.3 |   172s
+  ep 11 train L1 0.01873 | val MAE   1300.1 |   189s
+  ep 12 train L1 0.01834 | val MAE   1337.1 |   207s
+  ep 13 train L1 0.01826 | val MAE   1424.6 |   224s
+  ep 14 train L1 0.01810 | val MAE   1393.7 |   242s
+  ep 15 train L1 0.01721 | val MAE   1417.1 |   260s
+  ep 16 train L1 0.01716 | val MAE   1399.1 |   277s
+  ep 17 train L1 0.01700 | val MAE   1446.7 |   294s
+[lstm_wx_s43] TEST n=8448 h | actual_wx MAE 1414.8 | forecast_wx MAE 2101.1 | forecast_wx_biascorr MAE 1730.1 | naive_recent MAE 3161.3 | naive_168h MAE 4537.8 | ercot_DF MAE 1104.0
+[lstm_nowx_s43] device=mps train origins=50,897 val days=364 test days=358
+  ep  1 train L1 0.11984 | val MAE   3604.6 |    17s
+  ep  2 train L1 0.06593 | val MAE   3232.4 |    33s
+  ep  3 train L1 0.05765 | val MAE   3343.4 |    50s
+  ep  4 train L1 0.05338 | val MAE   2951.1 |    66s
+  ep  5 train L1 0.05084 | val MAE   2891.1 |    83s
+  ep  6 train L1 0.04996 | val MAE   2903.1 |    99s
+  ep  7 train L1 0.04793 | val MAE   2820.4 |   116s
+  ep  8 train L1 0.04613 | val MAE   2946.3 |   132s
+  ep  9 train L1 0.04579 | val MAE   2898.3 |   148s
+  ep 10 train L1 0.04452 | val MAE   2743.5 |   165s
+  ep 11 train L1 0.04355 | val MAE   2834.6 |   181s
+  ep 12 train L1 0.04324 | val MAE   3160.2 |   197s
+  ep 13 train L1 0.04248 | val MAE   2971.4 |   213s
+  ep 14 train L1 0.04002 | val MAE   2807.4 |   229s
+  ep 15 train L1 0.03980 | val MAE   2919.4 |   246s
+  ep 16 train L1 0.03924 | val MAE   2867.1 |   262s
+[lstm_nowx_s43] TEST n=8448 h | no_wx MAE 2652.0 | naive_recent MAE 3161.3 | naive_168h MAE 4537.8 | ercot_DF MAE 1104.0
+[lstm_wx_s44] device=mps train origins=50,897 val days=364 test days=358
+  ep  1 train L1 0.10455 | val MAE   2832.3 |    17s
+  ep  2 train L1 0.04643 | val MAE   2854.4 |    34s
+  ep  3 train L1 0.04226 | val MAE   2116.6 |    51s
+  ep  4 train L1 0.03367 | val MAE   2884.9 |    68s
+  ep  5 train L1 0.02885 | val MAE   1634.9 |    84s
+  ep  6 train L1 0.02499 | val MAE   1614.1 |   101s
+  ep  7 train L1 0.02777 | val MAE   1534.7 |   118s
+  ep  8 train L1 0.02406 | val MAE   1409.5 |   135s
+  ep  9 train L1 0.02295 | val MAE   1806.0 |   152s
+  ep 10 train L1 0.02179 | val MAE   1446.7 |   169s
+  ep 11 train L1 0.02069 | val MAE   1299.0 |   187s
+  ep 12 train L1 0.02080 | val MAE   1521.1 |   204s
+  ep 13 train L1 0.02002 | val MAE   1364.8 |   221s
+  ep 14 train L1 0.01925 | val MAE   1347.4 |   238s
+  ep 15 train L1 0.01699 | val MAE   1384.3 |   255s
+  ep 16 train L1 0.01685 | val MAE   1345.5 |   273s
+  ep 17 train L1 0.01648 | val MAE   1353.5 |   291s
+[lstm_wx_s44] TEST n=8448 h | actual_wx MAE 1417.7 | forecast_wx MAE 2079.1 | forecast_wx_biascorr MAE 1764.0 | naive_recent MAE 3161.3 | naive_168h MAE 4537.8 | ercot_DF MAE 1104.0
+[lstm_nowx_s44] device=mps train origins=50,897 val days=364 test days=358
+  ep  1 train L1 0.13094 | val MAE   3624.1 |    16s
+  ep  2 train L1 0.06769 | val MAE   3726.8 |    33s
+  ep  3 train L1 0.06158 | val MAE   3187.3 |    49s
+  ep  4 train L1 0.05531 | val MAE   3000.2 |    66s
+  ep  5 train L1 0.05165 | val MAE   2885.2 |    83s
+  ep  6 train L1 0.05000 | val MAE   3116.2 |   100s
+  ep  7 train L1 0.04806 | val MAE   2920.0 |   116s
+  ep  8 train L1 0.04604 | val MAE   2856.7 |   133s
+  ep  9 train L1 0.04564 | val MAE   3087.6 |   150s
+  ep 10 train L1 0.04480 | val MAE   2833.0 |   167s
+  ep 11 train L1 0.04439 | val MAE   2772.2 |   183s
+  ep 12 train L1 0.04320 | val MAE   2822.5 |   200s
+  ep 13 train L1 0.04310 | val MAE   2901.6 |   217s
+  ep 14 train L1 0.04197 | val MAE   2778.4 |   234s
+  ep 15 train L1 0.04014 | val MAE   2751.6 |   251s
+  ep 16 train L1 0.03934 | val MAE   2891.8 |   268s
+  ep 17 train L1 0.03888 | val MAE   2779.9 |   285s
+  ep 18 train L1 0.03853 | val MAE   2845.3 |   302s
+  ep 19 train L1 0.03700 | val MAE   2823.6 |   319s
+  ep 20 train L1 0.03680 | val MAE   2927.5 |   336s
+  ep 21 train L1 0.03623 | val MAE   2851.5 |   353s
+[lstm_nowx_s44] TEST n=8448 h | no_wx MAE 2612.5 | naive_recent MAE 3161.3 | naive_168h MAE 4537.8 | ercot_DF MAE 1104.0

@@ -1,0 +1,37 @@
+{
+  "fit_window_utc": [
+    "2022-11-01 20:00:00+00:00",
+    "2024-10-31 20:00:00+00:00"
+  ],
+  "n_obs": 17520,
+  "coefficients_reproduce_saved_fit": true,
+  "max_abs_coef_diff": 4.98295410926268e-06,
+  "ljung_box": {
+    "24": {
+      "Q": 6834.1,
+      "p": 0.0
+    },
+    "168": {
+      "Q": 29042.4,
+      "p": 0.0
+    }
+  },
+  "residual_autocorrelation": {
+    "1": 0.085,
+    "24": 0.581,
+    "168": 0.541
+  },
+  "jarque_bera": {
+    "stat": 1337.9,
+    "p": 3e-291,
+    "skew": 0.217,
+    "kurtosis": 4.28
+  },
+  "heteroskedasticity_breakvar": {
+    "stat": 0.983,
+    "p": 0.512
+  },
+  "residual_sd_log": 0.0109,
+  "weather_terms_p_below_0.05": 9,
+  "weather_terms_total": 10
+}

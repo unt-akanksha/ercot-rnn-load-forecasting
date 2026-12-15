@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERCOT Demand Forecasting: Work Log</title>
+<style>
+  :root { --fg:#1d2329; --muted:#5f6b76; --line:#e3e7eb; --bg:#fff; --soft:#f6f8fa;
+          --done:#1f7a4d; --prog:#9a6700; --plan:#57606a; --fail:#b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6e9ec; --muted:#9aa5b1; --line:#2d333b; --bg:#14181c; --soft:#1c2228;
+            --done:#4cc38a; --prog:#e3b341; --plan:#8b949e; --fail:#f47067; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         color:var(--fg); background:var(--bg); }
+  main { max-width:1150px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:36px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .sub { color:var(--muted); margin:0 0 8px; }
+  nav a { color:var(--muted); margin-right:14px; font-size:14px; text-decoration:none; }
+  nav a:hover { color:var(--fg); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; vertical-align:top; padding:7px 10px; border-bottom:1px solid var(--line); }
+  th { background:var(--soft); font-weight:600; white-space:nowrap; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  code { font-size:13px; background:var(--soft); padding:1px 4px; border-radius:4px; }
+  .pill { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:10px;
+          border:1px solid currentColor; white-space:nowrap; }
+  .done { color:var(--done); } .in-progress { color:var(--prog); } .planned { color:var(--plan); } .blocked { color:var(--fail); }
+  .kv { display:grid; grid-template-columns:220px 1fr; gap:4px 16px; font-size:14px; }
+  .kv div:nth-child(odd) { color:var(--muted); }
+  ul { padding-left:20px; }
+  .figs { display:grid; grid-template-columns:repeat(auto-fit, minmax(480px, 1fr)); gap:16px; }
+  figure { margin:0; } figure img { width:100%; border:1px solid var(--line); border-radius:6px; }
+  figcaption { color:var(--muted); font-size:13px; margin-top:4px; }
+  .note { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ERCOT Hourly Demand Forecasting: Work Log</h1>
+  <p class="sub">When do RNNs (LSTM, GRU, seq2seq/attention) beat classical, tree-based, and foundation-model baselines, and where do they fail?</p>
+  <p class="sub">Stage: <strong>Proposal drafted · Final phase (due 2026-12-13) · running end-to-end pipeline</strong> · Last updated: <span id="updated"></span></p>
+  <nav><a href="#data">Data</a><a href="#steps">Steps</a><a href="#figures">Figures</a><a href="#experiments">Experiments</a><a href="#summary">Summary</a><a href="#open">Open items</a></nav>
+
+  <h2 id="data">Data</h2>
+  <div class="kv" id="data-kv"></div>
+
+  <h2 id="steps">Steps and findings</h2>
+  <table><thead><tr><th>#</th><th>Date</th><th>Step</th><th>Status</th><th>Findings</th><th>Script / output</th></tr></thead>
+  <tbody id="steps-body"></tbody></table>
+
+  <h2 id="figures">EDA figures</h2>
+  <div class="figs">
+    <figure><img src="reports/figures/01_daily_demand.png" alt="Daily average demand 2019 to 2026"><figcaption>Daily average demand with 30-day rolling mean</figcaption></figure>
+    <figure><img src="reports/figures/02_hourly_profile.png" alt="Hourly profile weekday vs weekend"><figcaption>Hourly profile, weekday vs weekend (local time)</figcaption></figure>
+    <figure><img src="reports/figures/03_monthly_seasonality.png" alt="Monthly seasonality boxplots"><figcaption>Hourly demand by month</figcaption></figure>
+    <figure><img src="reports/figures/04_autocorrelation.png" alt="Autocorrelation up to 336 hours"><figcaption>Autocorrelation, lags up to 2 weeks</figcaption></figure>
+  </div>
+
+  <h2 id="experiments">Experiments</h2>
+  <p class="note">Same time-ordered split and metrics for every model. MAE and RMSE in MWh, MAPE in %. Evaluation window noted per row.</p>
+  <table><thead><tr><th>ID</th><th>Date</th><th>Model</th><th>Inputs</th><th>Horizon</th><th>Eval window</th>
+    <th>MAE</th><th>RMSE</th><th>MAPE</th><th>Status</th><th>Notes</th></tr></thead>
+  <tbody id="exp-body"></tbody></table>
+
+  <h2 id="summary">Summary</h2>
+  <ul id="summary-list"></ul>
+
+  <h2 id="open">Open items</h2>
+  <ul id="open-list"></ul>
+</main>
+
+<script>
+// ---- Edit the data below; the page renders from it. Only real numbers from command output. ----
+const UPDATED = "2026-12-07";
+
+const DATA = [
+  ["Source", "EIA Open Data API v2, Hourly Electric Grid Monitor (Form EIA-930)"],
+  ["Route", "<code>electricity/rto/region-data</code> (confirmed)"],
+  ["Respondent", "<code>ERCO</code>: Electric Reliability Council of Texas, Inc. (confirmed)"],
+  ["Types", "<code>D</code> Demand (target), <code>DF</code> Day-ahead demand forecast (benchmark) (confirmed)"],
+  ["Frequency", "<code>hourly</code>, one point per hour in UTC (confirmed); <code>local-hourly</code> also exists"],
+  ["Units", "megawatthours"],
+  ["Raw file", "<code>data/raw/eia930_erco_D_DF_hourly_20261031.csv</code>: 137,185 rows (matches API total), pulled 2026-10-31"],
+  ["Columns", "<code>period, respondent, respondent-name, type, type-name, value, value-units</code>"],
+  ["Demand (D) range (UTC)", "2019-01-01T00 to 2026-10-31T19 (2,860.8 days)"],
+  ["Scope (decided)", "2019 onward only (EIA API v2). No pre-2019 bulk data."],
+  ["Demand (D) rows", "68,659 of 68,660 expected; 1 missing hour (2021-11-07T06 UTC = 01:00 CDT, the first of the two 1 AM hours on the fall-back night; confirmed DST artifact); 0 duplicates, nulls, zeros, negatives"],
+  ["Demand (D) min / mean / max", "27,449 / 49,838.1 / 91,075 MWh (min 2020-05-10T11 UTC, max 2026-07-22T23 UTC)"],
+  ["Forecast (DF) range (UTC)", "2019-01-01T00 to 2026-11-01T05 (runs ahead of demand)"],
+  ["Forecast (DF) rows", "68,526 of 68,670 expected; 144 missing hours in 5 gaps (48 h on 2025-12-05/07; 24 h each on 2026-08-06, 08-09, 09-04, 10-05)"],
+  ["Forecast (DF) min / mean / max", "27,872 / 50,051.4 / 92,091 MWh"],
+  ["Weather source", "Open-Meteo historical archive, <code>models=era5</code> (ERA5 reanalysis, 0.25°, not station observations). Free for academic use, CC BY 4.0."],
+  ["Weather variables", "<code>temperature_2m</code>, <code>dew_point_2m</code>, <code>relative_humidity_2m</code>, hourly UTC, equal-weight mean of Houston, Dallas, San Antonio, Austin"],
+  ["Weather forecasts", "Open-Meteo Previous Runs API, <code>models=gfs_seamless</code> (NCEP GFS): <code>*_previous_day1</code> (~24 h lead) and <code>*_previous_day2</code> (~48 h lead) for temperature, dew point, humidity; same 4 cities. Temperature from 2021-04-01, dew point and humidity from 2024-01-19; no gaps in val or test years. GFS vs ERA5 in val year: day-1 temperature MAE 0.98 °C (bias −0.48); day-2 humidity bias −9.88 points."],
+  ["ERCOT DF timing", "EIA-930 instructions: daily file holds \"yesterday's hourly day-ahead demand forecast for today\", produced \"in the normal course of business\". No issue time is published."],
+  ["Weather coverage", "2019-01-01T00 to 2026-10-25T23 UTC; last 144 h empty because of ERA5 publication delay"],
+];
+
+const STEPS = [
+  { n: 1, date: "2026-10-31", step: "Environment and API key", status: "done",
+    findings: "<code>.env</code> has <code>EIA_API_KEY</code> (not printed). Python 3.11.14 venv in <code>.venv/</code>; versions pinned in <code>requirements.txt</code>.",
+    out: "" },
+  { n: "2a", date: "2026-10-31", step: "Confirm EIA API details", status: "done",
+    findings: "Route, respondent <code>ERCO</code>, types <code>D</code>/<code>DF</code>, hourly UTC all confirmed from metadata. Facets: respondent, type. Other types available: NG, TI.",
+    out: "<code>analysis/00_check_eia_metadata.py</code> → <code>reports/eia_metadata.json</code> (key redacted)" },
+  { n: "2b", date: "2026-10-31", step: "Pull ERCO hourly D and DF to data/raw/", status: "done",
+    findings: "28 pages × 5,000 rows; 137,185 rows saved, equal to API total. Earliest hour on this route is 2019-01-01T00 UTC.",
+    out: "<code>analysis/01_pull_eia.py</code> → raw CSV + <code>reports/pull_manifest.json</code>" },
+  { n: 3, date: "2026-10-31", step: "Data report: rows, gaps, range, min/mean/max, zero/negative", status: "done",
+    findings: "Demand is almost complete (1 missing hour, on the 2021 DST fall-back night). DF is missing 144 h, all in late 2025 to 2026, inside the final-test year.",
+    out: "<code>analysis/02_data_report.py</code> → <code>reports/data_report.json</code>" },
+  { n: 4, date: "2026-10-31", step: "Rough EDA + seasonal-naive and ERCOT DF error on last 365 days", status: "done",
+    findings: "Strong daily cycle (ACF 24 h = 0.957; peak 18:00, trough 04:00 local), weaker weekly cycle (ACF 168 h = 0.864; weekday mean 50,356.8 vs weekend 48,539.2 MWh). Summer peak (Aug mean 62,303.5 MWh) and a smaller winter bump. Clear upward trend: annual mean 43,797.6 MWh (2019) to 55,713.4 MWh (2025), max 74,533 to 91,075 MWh (2026). Winter Storm Uri: Feb 15 2021 D 50,151.8 vs DF 69,750.9 MWh daily mean, consistent with load shedding. ERCOT DF is a strong benchmark: MAPE 1.92% vs 4.21% for naive 24 h.",
+    out: "<code>analysis/03_eda.py</code> → <code>reports/eda.json</code>, <code>reports/figures/</code>" },
+  { n: 5, date: "2026-10-31", step: "Exogenous-variable check (weather vs none)", status: "done",
+    findings: "Verdict: <strong>add weather</strong>. With level-normalized inputs, weather cuts day-ahead MAE by 45.4% overall, 18.8% in the hottest 5% of hours, and 56.6% in the coldest 5%. All above the 5% threshold. Upper bound: actual weather used as a perfect forecast. Side finding: on raw MWh, the tree model under-forecasts 90% of test hours (bias +1,874 MWh) because demand growth pushes inputs outside the training range. Normalizing by the lagged weekly mean fixes it (bias −226 MWh).",
+    out: "<code>analysis/04_pull_weather.py</code>, <code>analysis/05_exog_check.py</code> → <code>reports/exog_check.json</code>" },
+  { n: 6, date: "2026-10-31", step: "Fill proposal; verify references", status: "done",
+    findings: "All data [FILL]s replaced with numbers from <code>reports/</code>. 13 references, each confirmed by web search (title, authors, venue, year, DOI/arXiv). Pages checked: publisher, ACL Anthology, arXiv, RePEc, FERC, ERCOT, Zenodo. No [VERIFY] left. API key found in no project file except .env.",
+    out: "<code>docs/proposal.md</code>" },
+  { n: 7, date: "2026-10-31", step: "Update decisions log; list remaining [FILL]", status: "done",
+    findings: "Remaining: course name, team names, date (proposal header). Data file hand-off (14 MB CSV) pending repository decision.",
+    out: "<code>docs/decisions.md</code>" },
+  { n: 8, date: "2026-10-31", step: "RNN feasibility: LSTM / GRU encoder-decoder, with and without weather", status: "done",
+    findings: "Is the RNN approach viable? Setup: daily origin 05:00 UTC (≈ local midnight), 168 h input → 24 h output; per-window scaling by input-window mean demand; same train/val/test split as the weather check; scored on identical hours vs naive 24 h / 168 h and ERCOT DF. PyTorch 2.15 on Apple MPS. Result: the approach is viable. LSTM + weather MAE 1,082.4 vs ERCOT DF 1,104.0 and naive 24 h 2,389.9 on the same 8,448 h. Without weather, the best RNN reaches MAE 1,765.4, so weather is essential. The DF comparison flatters the RNN (actual weather, shorter lead time).",
+    out: "<code>analysis/06_rnn_feasibility.py</code> → <code>reports/rnn/</code>" },
+  { n: 9, date: "2026-10-31", step: "Realistic day-ahead RNN: matched origin + real weather forecasts, 3 seeds", status: "done",
+    findings: "Origin 15:00 UTC (10:00 CDT) on D-1, scoring local day D (lead 15–38 h). Train and validate on ERA5 actuals; test the same model with (a) actual weather, (b) GFS forecasts, (c) GFS forecasts bias-corrected using validation-year bias only. No look-ahead: day-1 forecast for steps ≤23, day-2 beyond. LSTM with and without weather, seeds 42/43/44. Result: realistic LSTM MAE 1,750.6 ± 18.0 vs ERCOT DF 1,104.0 (59% worse) and latest-same-hour naive 3,161.3 (45% better). With perfect weather: 1,450.3 ± 59.0, still 31% worse than DF. The first trial's near-tie with DF came mostly from its short lead time.",
+    out: "<code>analysis/07_pull_weather_forecasts.py</code>, <code>analysis/08_rnn_dayahead.py</code> → <code>reports/rnn_da/</code>" },
+  { n: 10, date: "2026-11-22", step: "Final shared harness + baselines (naive, ERCOT DF, LightGBM, SARIMAX)", status: "done",
+    findings: "analysis/harness.py: one data loader, split, 358 test origins (8,592 scored hours; 8,448 with ERCOT DF), prediction format. Reproduces earlier numbers exactly (naive 3,161.3; DF 1,104.0). LightGBM: 8-trial random search, best validation MAE 1,866.0 (num_leaves 255, lr 0.02, min_child_samples 200). SARIMAX: regression with ARIMA(2,1,2) errors on log demand, fit on the 2 years before validation, re-filtered on the 720 h before each origin. Exogenous spec chosen on validation: base 4,202.0, <b>rich</b> (more Fourier terms, HDH², CDH/HDH × time-of-day) 2,465.7, rich + daily seasonal ARMA 2,748.7. Test MAE 2,510.5 (actual weather 2,425.3).",
+    out: "<code>analysis/harness.py</code>, <code>analysis/10_baselines.py</code> → <code>reports/final/preds/</code>" },
+  { n: 11, date: "2026-11-22", step: "EDA statistics for the report", status: "done",
+    findings: "Demand mean 49,838.1, median 47,428.0, SD 11,751.6, IQR 15,635.0, CV 23.58%, skew 0.791 (right-skewed), excess kurtosis 0.145. Winter has the heaviest tail (kurtosis 1.574); summer the widest spread (IQR 17,681.5). Demand is lowest near 17 °C in 2019, 2022 and 2025 (U-shape); cooling degree-hours correlate 0.78 with demand vs 0.576 for raw temperature. ADF rejects a unit root but KPSS rejects stationarity for levels; log-differences pass both.",
+    out: "<code>analysis/11_eda_stats.py</code> → <code>reports/final/eda_stats.json</code>, figures 05–06" },
+  { n: 12, date: "2026-11-22", step: "Final RNNs: LSTM, GRU, LSTM + attention (8 trials each, 3 seeds)", status: "done",
+    findings: "Same budget as LightGBM (8 random configs, validation MAE). Best validation MAE: GRU 1,094.4 (256×2, lr 0.002), LSTM 1,185.2 (256×2), attention 1,199.5 (128×1); LightGBM best was 1,866.0. Seeds 43/44 are noticeably worse (GRU 1,292.5 / 1,262.0), so the reported model is the 3-seed ensemble. Fixed a bug where seed 42 could be saved from the wrong trial (rounded vs unrounded comparison); seed 42 was retrained from the saved config and reproduced the tuning score exactly (MPS training is deterministic).",
+    out: "<code>analysis/12_rnn_final.py</code> → <code>reports/final/rnn_tuning_*.json</code>, <code>preds/</code>" },
+  { n: 13, date: "2026-11-22", step: "Week-ahead light (LSTM, LightGBM, naive; no weather)", status: "done",
+    findings: "Days D..D+6 (lead 15–182 h), 358 origins, 60,144 scored hours, demand + calendar only. LSTM MAE 3,634.3 ≈ LightGBM 3,643.8, both about 14% better than the best naive (latest same hour 4,242.4; same hour last week 4,531.4). LSTM day 1 → day 7: 2,944.7 → 3,919.9. Without weather the RNN advantage disappears at this horizon. PyTorch and LightGBM segfault in one process on macOS (two OpenMP runtimes), so the script runs each model as a separate part.",
+    out: "<code>analysis/13_weekahead.py --part naive|lgbm|lstm</code>" },
+  { n: 14, date: "2026-11-22", step: "Evaluation: tables, drift, lead, DM tests, residuals, figures 07–10", status: "done",
+    findings: "8,448 identical test hours (2025-11-01 to 2026-10-25). Best RNN by validation: GRU. MAE: ERCOT 1,104.0 · GRU 1,550.9 · attention 1,655.9 · LSTM 1,657.3 · LightGBM 2,017.8 · SARIMAX 2,510.5 · naive 3,161.3. Diebold–Mariano (daily losses, HLN): GRU beats LightGBM (p 2.2e-7), SARIMAX, naive, and LSTM/attention (p 0.011 / 0.016); ERCOT beats GRU (p 2.1e-10). Errors are worst in January for ERCOT and GRU and peak at lead 31–33 h (evening of day D). Ljung–Box rejects white noise for daily mean errors of every model (p < 1e-13): weather-regime runs persist for days.",
+    out: "<code>analysis/14_evaluate.py</code> → <code>reports/final/results.json</code>, figures 07–10" },
+  { n: 15, date: "2026-11-28", step: "End-to-end Jupyter notebook (final code + outputs)", status: "done",
+    findings: "One self-contained notebook: data acquisition (behind PULL_DATA), preparation and quality checks, EDA with interpretation (central tendency, dispersion, cycles, weather, ADF/KPSS), forecasting setup, all models (training behind RETRAIN; default loads the saved logs and predictions), evaluation (main table, seeds, Diebold–Mariano with an ADF check on each loss differential, Ljung–Box, month and lead breakdowns, week-ahead, economic value in GWh), conclusions. Executes in about 10 s with no errors; every number matches the scripts. New checks: DM loss differentials are stationary (ADF p ≤ 1.3e-4); test-year energy 508.8 TWh, so GRU error volume is 2.67% of energy vs 1.90% for ERCOT. Fixed figure 09 (the script centered it on the wrong hour; the peak is 2026-07-22 18:00 CDT, 91,075 MWh). PyTorch + LightGBM cannot share a process on macOS, so LightGBM runs single-threaded inside the notebook when RETRAIN = True.",
+    out: "<code>notebooks/ercot_rnn_forecast.py</code> (source) → <code>notebooks/Tiwari_ERCOT_RNN_Final.ipynb</code> via <code>tools/py_to_ipynb.py</code>" },
+  { n: 16, date: "2026-12-04", step: "Final report draft (Word)", status: "in-progress",
+    findings: "Draft written in the rubric's outline: front page (title, author, course, abstract), table of contents, Executive Summary, Introduction (questions, importance, literature, novelty), Data, EDA (central tendency and dispersion table with interpretation, weather, ADF/KPSS), Methodology (setup, all models, 12 numbered equations, hyperparameters, metrics, DM test, conditions checked for inference, pros/cons table), Results and Discussion (12 tables), Conclusions (answers, contributions, beneficiaries, limitations, future work), 27 APA references, appendices. 5 figures: 01, 06, 07, 08, 09. Times New Roman 12, double-spaced, 1-inch margins; tables single-spaced at 10 pt. 32 pages. 14 new references checked against doi.org metadata or the publisher page. Economic value in GWh plus an illustrative $1/MWh conversion (no market price claimed). Waiting for the author's review.",
+    out: "<code>docs/final_report.md</code> → <code>submission/Tiwari_ERCOT_Final_Report.docx</code> via <code>sh tools/docx/build_report.sh</code>" },
+  { n: 17, date: "2026-12-04", step: "Presentation (13 slides, ~10 min) for a non-technical audience", status: "in-progress",
+    findings: "Due Dec 8 (earlier than the report). 13 slides: title, why it matters, 3 questions, data, temperature curve, fair-test setup, 5 approaches, results (bar chart), value in TWh, where forecasts fail (monthly chart), weather vs model, 4 recommendations, takeaways. Native, editable charts; every number generated from results.json (tools/slides/prep_data.py → deck_data.json). Speaker script in the notes: 1,262 words, about 9.7 minutes. QA found and fixed a wrong claim in both slides and report: not every model over-forecasts cold hours (RNNs, LightGBM, ERCOT do; SARIMAX and naive under-forecast). Next: the author records the talk.",
+    out: "<code>tools/slides/build_deck.js</code> → <code>submission/Tiwari_ERCOT_Final_Presentation.pptx</code>" },
+  { n: 18, date: "2026-12-04", step: "Close report rubric gaps (inference conditions, dollar value, Times 12)", status: "done",
+    findings: "(1) SARIMAX residual diagnostics: refit reproduces the saved coefficients (max diff 5e-6, AIC −108,536.9). Residual autocorrelation 0.09 at lag 1 but 0.58 at 24 h and 0.54 at 168 h; Ljung-Box at 24/168 rejects white noise (p ≈ 0); Jarque-Bera rejects normality (kurtosis 4.28); variance stable (break-variance p = 0.51). So SARIMAX coefficient p-values are not interpreted; this misfit is consistent with its weaker accuracy. (2) Dollar value: ERCOT IMM 2025 State of the Market Report gives the 2025 all-in real-time cost of electricity, $38/MWh. Upper-bound market value of error avoided: GRU vs naive $536.1M/yr, vs LightGBM $155.4M/yr, gap to ERCOT $148.8M/yr. (3) Tables, notes, and equations now Times New Roman 12; report 33 pages. Notebook (64 cells, 0 errors), report, and slide 9 updated.",
+    out: "<code>analysis/15_sarimax_diagnostics.py</code> → <code>reports/final/sarimax_diagnostics.json</code>; notebook §8.1 and §11.6" },
+  { n: 19, date: "2026-12-04", step: "Code and data submission package", status: "done",
+    findings: "Comments added to every code cell (6 → 288 of 923 code lines; every function has a docstring). Verified that only comments changed: identical code token streams, results.json and all 10 figures reproduced byte for byte. Package submission/Tiwari_ERCOT_Code.zip (15 MB): executed notebook, requirements.txt, README (run steps, switches, data description), data/raw (the data the code reads), merged data set and data dictionary, reports/final (logs, predictions, results), figures, SARIMAX diagnostics script. Tested from an unzipped copy: 8 s, 0 errors, results.json identical. No .env or API key in the package.",
+    out: "<code>tools/code_package/build.py</code> → <code>submission/Tiwari_ERCOT_Code/</code> + <code>.zip</code>" },
+  { n: 20, date: "2026-12-05", step: "Verify the notebook's RETRAIN = True path (full retraining)", status: "done",
+    findings: "The saved outputs came from the development scripts (analysis/08–14), and the notebook's RETRAIN branches had never run. Full retrain of a scratch copy of the code package with reports/final and figures deleted, so every output had to be regenerated. <strong>Run 1 found a real bug:</strong> kernel crash (segfault in libomp) at the first PyTorch operation after LightGBM trained in the same process; three OpenMP runtimes load (LightGBM via Homebrew, PyTorch, scikit-learn) and LGBM_JOBS = 1 alone did not prevent it. Original results unaffected (scripts used separate processes). Fix: on macOS, torch.set_num_threads(1). <strong>Run 2: 0 errors.</strong> All 469 numbers in results.json identical (file byte-identical), all 10 figures byte-identical, all tuning trials and chosen configs identical (LightGBM included, despite single-threading), single-seed predictions bit-identical; 3-seed averages differ by at most 0.01 MWh (float rounding). About 3 h of training (paused overnight when the lid closed on battery). README, notebook run notes, and report Appendix A now state the verification; package and report rebuilt.",
+    out: "notebook §10 OpenMP fix; <code>submission/Tiwari_ERCOT_Code.zip</code>; report Appendix A" },
+  { n: 21, date: "2026-12-06", step: "RNN conclusions: takeaways slide, Holm correction, implications section, weather-training limitation", status: "done",
+    findings: "Slide 13: new 'Bottom line' banner (AI that reads demand as a sequence wins when it gets good inputs like weather; better data beats a fancier network); takeaway 3 now cites that imperfect weather forecasts add 23% to the GRU's error (1,550.9 vs 1,261.8) and that every model, ERCOT included, is weakest in the coldest 5% of hours (checked in results.json); speaker notes updated; validated and rendered via PowerPoint. Report: §5.2 Holm (1979) paragraph: all 7 DM comparisons stay significant (GRU vs LSTM and vs attention Holm-adjusted p = 0.022); Bonferroni (0.05/7) would not confirm those two; Holm reference verified via OpenAlex. New §6.3 Implications for RNN practice (sequence modeling pays off; cell choice matters less: within 7%, seed range 134 MWh > 106 MWh lead, GRU 24% fewer parameters; inputs matter more: +78% error without weather; extremes; evaluation practice). §6.5 limitation now explains the actual-weather training and why it does not bias the comparison. Notebook §11.2 shows Holm and Bonferroni columns (display only; results.json and figures unchanged). Report 35 pages; package rebuilt.",
+    out: "<code>submission/Tiwari_ERCOT_Final_Presentation.pptx</code>, <code>Tiwari_ERCOT_Final_Report.docx</code>, <code>Tiwari_ERCOT_Code.zip</code>" },
+  { n: 22, date: "2026-12-06", step: "Proofread report: numbers vs outputs, references, grammar", status: "done",
+    findings: "Numbers: every number in the report body was looked up in results.json, EDA/tuning/SARIMAX logs, and notebook outputs; the rest were recomputed from the saved predictions. Fixed: GRU beat ERCOT on 92 of 357 forecast days, not 89 (89 came from grouping by calendar date); 'GRU stays 14% behind ERCOT with perfect weather' reworded (GRU error 14.3% higher; ERCOT 12.5% lower); temperature-curve shift 2019 to 2025 is about 12,000 MWh (10,000 to 15,000), not 11,000 to 13,000; other-RNN weather gap about 335 MWh (was 330); 'error nearly doubles without weather' is +78% (LSTM). Method description: scored hours are the same 24 UTC hours (05:00 to 04:00 UTC), so in winter they run 23:00 D-1 to 22:00 D, not 'the 24 local hours of day D' (126 of 358 days); report, notebook and slide 6 corrected; results unchanged. 'Six model families' corrected to seven models. Peak-week MAEs traced to 20 to 25 July and the dates added. The 90% under-forecast figure (early raw-MWh check) is logged in decisions.md but not in saved outputs. References: all 28 cited and listed; DOIs verified in Crossref/DataCite; Hersbach (43 authors) and Paszke (21) now in APA 7 21+-author form; ERCOT fact-sheet and $38/MWh IMM figures re-verified at source. The ERCOT sentence in §1.1 copied the fact sheet almost verbatim and was paraphrased. Grammar: megawatt-hour, data were, overshoots/undershoots, base-load sentence, 'lucky run'. Report 36 pages; notebook outputs unchanged; deck and package rebuilt.",
+    out: "<code>submission/Tiwari_ERCOT_Final_Report.docx</code>, deck slide 6, notebook §5" },
+  { n: 23, date: "2026-12-06", step: "Make every report number traceable to the submitted notebook", status: "done",
+    findings: "The rubric does not ask for earlier tuning or iterations (the report instructions say to keep dead ends short), but some report numbers came from early checks or one-off calculations outside the notebook. User chose: trim the early-check numbers, add a notebook cell for the rest. Report: removed the raw-MWh check figures (90% under-forecast, 1,874 MWh bias), the preliminary weather experiment (45%/57%), and the AIC order-selection claim for SARIMAX (now points to the §5.5 residual checks); notebook §8 comment changed to match. Notebook §11.4: new display-only cell printing peak-hour forecasts (GRU 94,034, ERCOT 88,725, LightGBM 84,642 vs actual 91,075), peak-week MAE 20 to 25 July (1,452.7 vs 1,152.3), GRU beat ERCOT on 92 of 357 days, worst GRU day 26 Jan (68,468 / 79,768 / 76,688), 50,897 training windows and 364 validation origins, and the 2019 to 2025 curve shift (+11,994 MWh, +9,742 to +15,041). All match the report. 67 cells, 0 errors; results.json and all figures byte-identical. Note: run the notebook with nbclient from .venv; jupyter nbconvert picked up a different kernel Python. Package and report rebuilt. Dec 7: final reference check (all 28 cited, APA 7 in-text style correct); fixed two APA details (alphabetical order of a two-work citation in §1.2; Luong citation in §4.5); report rebuilt. Final check against the report instructions and rubric: front page (title, author, abstract), table of contents, references, 1-inch margins, double spacing, 5 charts, all tables and charts embedded all confirmed. Fixed: title 14 pt and three Courier New file names in Appendix A changed to Times 12; added an 'Input variables and why they were chosen' paragraph in §4.1 (rubric: why variables were selected). 36 pages.",
+    out: "notebook §11.4; <code>submission/Tiwari_ERCOT_Code.zip</code>, <code>Tiwari_ERCOT_Final_Report.docx</code>" },
+];
+
+// status: planned | in-progress | done | blocked
+const EXPERIMENTS = [
+  { id: "B1", date: "", model: "Seasonal naive (24 h)", inputs: "demand lag 24 h", horizon: "day-ahead",
+    window: "2025-10-31T20 to 2026-10-31T19 UTC", mae: 2376.0, rmse: 3316.6, mape: 4.21, status: "done",
+    notes: "8,760 h. Common hours (8,616): MAE 2,372.3. Top-5% demand hours: MAE 1,539.8, MAPE 1.81%. Optimistic: assumes yesterday's same hour is known at forecast time." },
+  { id: "B2", date: "", model: "Seasonal naive (168 h)", inputs: "demand lag 168 h", horizon: "day-ahead / week-ahead",
+    window: "2025-10-31T20 to 2026-10-31T19 UTC", mae: 4501.0, rmse: 6148.5, mape: 7.98, status: "done",
+    notes: "8,760 h. Common hours: MAE 4,506.9. Top-5% demand hours: MAE 3,328.8, MAPE 3.88%." },
+  { id: "B3", date: "", model: "ERCOT day-ahead forecast (DF)", inputs: "operator forecast", horizon: "day-ahead",
+    window: "2025-10-31T20 to 2026-10-31T19 UTC", mae: 1098.7, rmse: 1550.5, mape: 1.92, status: "done",
+    notes: "8,616 h (144 DF hours missing). Top-5% demand hours: MAE 1,206.9, MAPE 1.41%. Forecast issue time / lead time not yet confirmed." },
+  { id: "X1", date: "2026-10-31", model: "LightGBM (raw MWh)", inputs: "demand lags ≥24 h + calendar", horizon: "day-ahead",
+    window: "2025-10-31T20 to 2026-10-25T23 UTC", mae: 2443.9, rmse: 3302.2, mape: 4.19, status: "done",
+    notes: "8,620 h. Hot 5%: MAE 3,723.0. Cold 5%: MAE 5,445.3. Can't predict above the training max." },
+  { id: "X2", date: "2026-10-31", model: "LightGBM (raw MWh)", inputs: "demand lags ≥24 h + calendar + weather", horizon: "day-ahead",
+    window: "2025-10-31T20 to 2026-10-25T23 UTC", mae: 2033.5, rmse: 2492.4, mape: 3.51, status: "done",
+    notes: "Hot 5%: MAE 3,655.7. Cold 5%: MAE 2,258.6. Bias +1,874 MWh; 90% of hours under-forecast; max prediction 84,647.5 vs training max 85,544." },
+  { id: "X3", date: "2026-10-31", model: "LightGBM (level-normalized)", inputs: "demand lags ≥24 h + calendar", horizon: "day-ahead",
+    window: "2025-10-31T20 to 2026-10-25T23 UTC", mae: 2094.8, rmse: 2971.7, mape: 3.68, status: "done",
+    notes: "Target and lags divided by mean of the 168 h ending 24 h earlier. Hot 5%: MAE 1,401.0. Cold 5%: MAE 4,678.3." },
+  { id: "X4", date: "2026-10-31", model: "LightGBM (level-normalized)", inputs: "demand lags ≥24 h + calendar + weather", horizon: "day-ahead",
+    window: "2025-10-31T20 to 2026-10-25T23 UTC", mae: 1143.7, rmse: 1535.3, mape: 2.02, status: "done",
+    notes: "Hot 5% (≥34.13 °C): MAE 1,137.0. Cold 5% (≤6.62 °C): MAE 2,031.8. Bias −226 MWh. Perfect-forecast weather, so this is an upper bound. ERCOT DF on its 8,476 available hours: MAE 1,103.0, MAPE 1.93%." },
+  { id: "R1", date: "2026-10-31", model: "LSTM enc-dec (2×128)", inputs: "168 h demand (scaled) + calendar + weather; future calendar + weather", horizon: "day-ahead (origin 05 UTC)",
+    window: "2025-11-01T05 to 2026-10-25T04 UTC (358 daily origins)", mae: 1082.4, rmse: 1445.2, mape: 1.94, status: "done", notes: "Best run. 8,448 h, all on hours where DF exists. Hot 5%: MAE 1,108.2 (DF 1,211.3). Cold 5%: MAE 1,903.6 (DF 2,197.6). Bias +160.0. MAE by horizon: h1 689.6 → h18 1,391.3 → h24 1,190.1. 39 epochs, 633 s. Upper bound: actual weather + shorter lead time than DF." },
+  { id: "R2", date: "2026-10-31", model: "LSTM enc-dec (2×128)", inputs: "168 h demand (scaled) + calendar; future calendar", horizon: "day-ahead (origin 05 UTC)",
+    window: "2025-11-01T05 to 2026-10-25T04 UTC (358 daily origins)", mae: 1838.1, rmse: 2667.0, mape: 3.18, status: "done", notes: "Hot 5%: MAE 1,878.1. Cold 5%: MAE 3,544.2 (bias +2,783.7, under-forecasts cold snaps). MAE at h18 (evening peak) 2,815.3." },
+  { id: "R3", date: "2026-10-31", model: "GRU enc-dec (2×128)", inputs: "168 h demand (scaled) + calendar + weather; future calendar + weather", horizon: "day-ahead (origin 05 UTC)",
+    window: "2025-11-01T05 to 2026-10-25T04 UTC (358 daily origins)", mae: 1270.6, rmse: 1653.3, mape: 2.24, status: "done", notes: "Hot 5%: MAE 1,566.2. Cold 5%: MAE 2,498.6. Worse than LSTM on a single seed; not yet conclusive." },
+  { id: "R4", date: "2026-10-31", model: "GRU enc-dec (2×128)", inputs: "168 h demand (scaled) + calendar; future calendar", horizon: "day-ahead (origin 05 UTC)",
+    window: "2025-11-01T05 to 2026-10-25T04 UTC (358 daily origins)", mae: 1765.4, rmse: 2535.7, mape: 3.06, status: "done", notes: "Hot 5%: MAE 1,732.9. Cold 5%: MAE 3,490.2." },
+  { id: "D1", date: "2026-10-31", model: "LSTM enc-dec (2×128), 3 seeds", inputs: "168 h demand + calendar + weather; future calendar + GFS weather forecasts", horizon: "day-ahead, origin 10:00 CDT D-1 (lead 15–38 h)",
+    window: "2025-11-01T05 to 2026-10-25T04 UTC", mae: 1750.6, rmse: 2328.5, mape: 3.01, status: "done", notes: "Bias-corrected GFS forecasts, mean of 3 seeds (MAE ± 18.0). Raw GFS: MAE 2,121.5 ± 55.4. Actual weather (upper bound): 1,450.3 ± 59.0. Hot 5%: 2,133.7 ± 442.7, over-forecasts (bias −1,290.1), unstable across seeds. Cold 5%: 2,895.2 (DF 2,197.6). Same hours: ERCOT DF 1,104.0; naive latest same hour 3,161.3; naive 168 h 4,537.8. 16–17 epochs per seed." },
+  { id: "D2", date: "2026-10-31", model: "LSTM enc-dec (2×128), 3 seeds", inputs: "168 h demand + calendar; future calendar", horizon: "day-ahead, origin 10:00 CDT D-1 (lead 15–38 h)",
+    window: "2025-11-01T05 to 2026-10-25T04 UTC", mae: 2635.4, rmse: 3798.1, mape: 4.60, status: "done", notes: "Mean of 3 seeds (MAE ± 20.5). Hot 5%: 1,949.1 (better than the weather model here). Cold 5%: 5,116.4, under-forecasts (bias +4,331.3)." },
+  { id: "F1", date: "2026-11-22", model: "ERCOT day-ahead forecast (DF)", inputs: "operator forecast", horizon: "day-ahead (local day D)",
+    window: "2025-11-01T05 to 2026-10-25T04 UTC (8,448 common h)", mae: 1104.0, rmse: 1559.3, mape: 1.93, status: "done", notes: "Reference ceiling. Hot 5% (≥34.12 °C): 1,217.3. Cold 5% (≤6.62 °C): 2,197.6. Bias −248.4 (slight over-forecast)." },
+  { id: "F2", date: "2026-11-22", model: "GRU enc-dec 256×2, 3-seed ensemble", inputs: "168 h demand/level + weather + calendar; future bias-corrected GFS + calendar", horizon: "day-ahead, origin 10:00 CDT D-1",
+    window: "same 8,448 h", mae: 1550.9, rmse: 2137.3, mape: 2.69, status: "done", notes: "Best RNN by validation. Single seeds 1,570.2 / 1,634.1 / 1,704.5 (mean 1,636.3 ± 67.2); ensembling helps. Hot 5%: 1,791.4. Cold 5%: 2,851.5. Bias −71.1. Actual weather: 1,261.8." },
+  { id: "F3", date: "2026-11-22", model: "LSTM enc-dec 256×2, 3-seed ensemble", inputs: "as F2", horizon: "day-ahead",
+    window: "same 8,448 h", mae: 1657.3, rmse: 2224.6, mape: 2.88, status: "done", notes: "Single seeds 1,772.8 ± 68.8. Hot 5%: 1,645.9 (best RNN in heat). Cold 5%: 2,761.0. Bias +221.6. Actual weather: 1,323.5." },
+  { id: "F4", date: "2026-11-22", model: "LSTM + Luong attention 128×1, 3-seed ensemble", inputs: "as F2", horizon: "day-ahead",
+    window: "same 8,448 h", mae: 1655.9, rmse: 2220.3, mape: 2.86, status: "done", notes: "Most stable across seeds (1,691.1 ± 33.6). Hot 5%: 1,857.9. Cold 5%: 2,719.3 (best RNN in cold). Bias +300.9. Actual weather: 1,317.9." },
+  { id: "F5", date: "2026-11-22", model: "LightGBM direct multi-lead (level-normalized)", inputs: "lags known at origin + calendar + bias-corrected GFS", horizon: "day-ahead",
+    window: "same 8,448 h", mae: 2017.8, rmse: 2695.2, mape: 3.50, status: "done", notes: "Hot 5%: 1,948.7. Cold 5%: 3,388.2. Bias −111.1. Actual weather: 1,790.2." },
+  { id: "F6", date: "2026-11-22", model: "SARIMAX (rich spec), ARIMA(2,1,2) errors, log demand", inputs: "Fourier + CDH/HDH (+ interactions) from bias-corrected GFS", horizon: "day-ahead",
+    window: "same 8,448 h", mae: 2510.5, rmse: 3407.8, mape: 4.38, status: "done", notes: "Hot 5%: 2,073.4. Cold 5%: 4,089.8. Bias +170.0. Actual weather: 2,425.3." },
+  { id: "F7", date: "2026-11-22", model: "Naive (latest same hour known at origin)", inputs: "demand", horizon: "day-ahead",
+    window: "same 8,448 h", mae: 3161.3, rmse: 4485.1, mape: 5.54, status: "done", notes: "Same hour last week: 4,537.8." },
+  { id: "W1", date: "2026-11-22", model: "Week-ahead: LSTM (day-ahead config, seed 42)", inputs: "168 h demand + calendar (no weather)", horizon: "days D..D+6 (lead 15–182 h)",
+    window: "358 origins, 60,144 h", mae: 3634.3, rmse: 4909.8, mape: 6.36, status: "done", notes: "Day 1 2,944.7 → day 7 3,919.9. Bias +655.9." },
+  { id: "W2", date: "2026-11-22", model: "Week-ahead: LightGBM (day-ahead params)", inputs: "lags + calendar (no weather)", horizon: "days D..D+6",
+    window: "358 origins, 60,144 h", mae: 3643.8, rmse: 4873.3, mape: 6.36, status: "done", notes: "Day 1 3,005.9 → day 7 3,927.4. Tied with the LSTM." },
+  { id: "W3", date: "2026-11-22", model: "Week-ahead: naive", inputs: "demand", horizon: "days D..D+6",
+    window: "358 origins, 60,144 h", mae: 4242.4, rmse: 5837.5, mape: 7.49, status: "done", notes: "Latest same hour. Same hour last week: 4,531.4." },
+];
+
+const SUMMARY = [
+  "EIA API details match the expected setup in CLAUDE.md.",
+  "About 7.8 years of hourly ERCOT demand (2019-01-01 to 2026-10-31 UTC), with only 1 missing hour.",
+  "Demand has a strong daily cycle (ACF 24 h 0.957), a weaker weekly cycle (ACF 168 h 0.864), and summer-driven seasonality.",
+  "Demand is growing fast: annual mean up about 27% from 2019 to 2025. This drift matters for scaling and for RNN generalization.",
+  "ERCOT's own day-ahead forecast is the bar to beat: MAPE 1.92% on the last 365 days, vs 4.21% (naive 24 h) and 7.98% (naive 168 h).",
+  "Feb 2021 (Uri) recorded demand sits far below ERCOT's forecast, consistent with load shedding. Recorded demand there is not true demand.",
+  "Weather matters: with perfect-forecast weather, day-ahead MAE drops 45.4% overall, 18.8% in the hottest 5% of hours, 56.6% in the coldest 5%. Verdict: add weather.",
+  "Demand growth breaks models that work in raw MWh (tree model under-forecast by +1,874 MWh on average). Level normalization is required. This applies directly to the RNNs (per-window scaling).",
+  "Best simple model (normalized LightGBM + perfect weather) is MAE 1,143.7 vs ERCOT DF 1,103.0. Real weather forecasts will widen the gap, so beating DF is a hard, honest target.",
+  "RNN feasibility: an LSTM encoder-decoder with weather (MAE 1,082.4) matches ERCOT's own forecast (1,104.0) and more than halves naive 24 h error (2,389.9) on identical hours. The RNN approach is viable.",
+  "But the LSTM had two advantages: actual weather and a shorter lead time. Without weather the best RNN is MAE 1,765.4. Whether RNNs truly beat DF depends on using weather <em>forecasts</em> and a matched forecast origin.",
+  "Realistic test (10:00 the day before, real GFS forecasts, 3 seeds): LSTM MAE 1,750.6 vs ERCOT 1,104.0 (59% worse) and naive 3,161.3 (45% better). The RNN learns real structure but is clearly behind the operator.",
+  "Even perfect weather leaves the LSTM 31% behind ERCOT (1,450.3), so the gap is not only about weather inputs. Weather forecast errors cost about 300 MWh MAE (1,450.3 → 1,750.6 with bias correction).",
+  "Failure mode: the weather-driven LSTM over-forecasts in the hottest 5% of hours and is unstable across seeds there (MAE 2,133.7 ± 442.7).",
+  "LSTM beat GRU with weather (1,082.4 vs 1,270.6) on one seed. Validation curves are noisy, so multiple seeds are needed before claiming a winner.",
+  "The DF benchmark has 144 missing hours, all in the most recent ~11 months, so DF comparisons must use only hours where both D and DF exist.",
+  "<b>Final day-ahead result (8,448 identical test hours):</b> ERCOT 1,104.0 · GRU 1,550.9 · LSTM + attention 1,655.9 · LSTM 1,657.3 · LightGBM 2,017.8 · SARIMAX 2,510.5 · naive 3,161.3. Every RNN beats every non-operator baseline; the GRU's lead over LightGBM is significant (DM p = 2.2e-7).",
+  "The RNN closes most of the gap between naive and ERCOT: GRU cuts naive error by 51%, LightGBM by 36%. ERCOT is still 29% better than the GRU (DM p = 2.1e-10).",
+  "About 290 MWh of the GRU's gap is weather-forecast error (1,550.9 with GFS vs 1,261.8 with actual weather); the remaining gap likely reflects inputs and expertise ERCOT has that this study does not (an assumption, not measured here).",
+  "Seed variance is large (single-seed GRU 1,636.3 ± 67.2); the 3-seed ensemble beats every single seed. Report ensembles, pick the architecture by validation only.",
+  "Errors peak at lead 31–33 h (evening of day D) and in January; daily errors are autocorrelated for every model, so cold snaps and heat waves are multi-day failure regimes.",
+  "Week-ahead without weather: LSTM 3,634.3 ≈ LightGBM 3,643.8, both ~14% better than naive. Beyond 2 days, weather inputs (not architecture) are the bottleneck.",
+];
+
+const OPEN = [
+  "API v2 data starts 2019-01-01. EIA-930 itself may go back to mid-2015 (bulk files); unverified, and getting it would mean a new access path, so ask first.",
+  "Decide how to treat Feb 2021 (Uri) in training: keep, flag, or exclude the load-shed days.",
+  "Confirm when ERCOT's DF is issued (lead time) so the RNN day-ahead setup is a fair comparison.",
+  "Define the realistic day-ahead setup (forecast origin hour and available lags); naive 24 h is optimistic as computed.",
+  "Recent hours of D may be preliminary and later revised by EIA; consider excluding the last few days at the final pull.",
+  "For the modeling phase: realistic weather <em>forecasts</em> (not actuals) are needed for a fair day-ahead comparison. Source to be decided.",
+  "Cold-hour errors stay large (MAE 2,031.8 even with weather): extreme cold is a likely failure mode to study.",
+  "Submit on the course site by Nov 1, 2026 11:59 PM: submission/Tiwari_ERCOT_Proposal.docx and submission/Tiwari_ERCOT_dataset.zip.",
+  "Next for RNNs: LightGBM in the identical 10:00 origin setup; attention; training on forecast weather (GFS temperature since 2021-04); fix over-forecasting in heat; week-ahead (168 h) horizon.",
+  "ERCOT DF issue time is not published (EIA-930 only says it's yesterday's forecast for today). The 10:00 CDT origin is a conservative assumption; say so in the write-up.",
+  "Next: one clean Jupyter notebook (final code + outputs), then the report (Times 12, double-spaced, TOC, 4–6 charts), then ~10 slides. Report due Dec 13, 2026.",
+  "Economic value: framed as annual absolute error volume (GWh) vs naive and LightGBM; no $/MWh figure unless a verified source is cited.",
+  "Report draft is in submission/Tiwari_ERCOT_Final_Report.docx: author review pending (wording, Appendix B on AI use, 10-pt tables). Report due Dec 13.",
+  "Submitted Dec 7: presentation, recording, and code zip. Remaining: upload the report .docx (not zipped) by Dec 13.",
+  "Presentation due Dec 8, 2026 11:59 PM: upload submission/Tiwari_ERCOT_Final_Presentation.pptx plus a ~10-minute recording (or link).",
+];
+
+// ---- Rendering ----
+const fmt = v => v === null || v === undefined || v === "" ? "—" : (typeof v === "number" ? v.toLocaleString(undefined, {maximumFractionDigits: 2}) : v);
+const pill = s => `<span class="pill ${s}">${s}</span>`;
+document.getElementById("updated").textContent = UPDATED;
+document.getElementById("data-kv").innerHTML = DATA.map(([k, v]) => `<div>${k}</div><div>${v}</div>`).join("");
+document.getElementById("steps-body").innerHTML = STEPS.map(s =>
+  `<tr><td>${s.n}</td><td>${fmt(s.date)}</td><td>${s.step}</td><td>${pill(s.status)}</td><td>${fmt(s.findings)}</td><td>${fmt(s.out)}</td></tr>`).join("");
+document.getElementById("exp-body").innerHTML = EXPERIMENTS.map(e =>
+  `<tr><td>${e.id}</td><td>${fmt(e.date)}</td><td>${e.model}</td><td>${e.inputs}</td><td>${e.horizon}</td><td>${e.window}</td>
+   <td class="num">${fmt(e.mae)}</td><td class="num">${fmt(e.rmse)}</td><td class="num">${fmt(e.mape)}</td><td>${pill(e.status)}</td><td>${fmt(e.notes)}</td></tr>`).join("");
+document.getElementById("summary-list").innerHTML = SUMMARY.map(s => `<li>${s}</li>`).join("");
+document.getElementById("open-list").innerHTML = OPEN.map(s => `<li>${s}</li>`).join("");
+</script>
+</body>
+</html>

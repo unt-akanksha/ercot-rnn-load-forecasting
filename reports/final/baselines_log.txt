@@ -1,0 +1,17 @@
+test origins: 358 | scored hours: 8592
+LightGBM rows: train 644,708 (16,966 origins), val 8,736 (364 days)
+  trial 0: val MAE   1879.9 | {'trial': 0, 'val_MAE': 1879.9, 'best_iter': 826, 'learning_rate': 0.02, 'num_leaves': 255, 'min_child_samples': 100, 'subsample': 0.8, 'colsample_bytree': 0.8}
+  trial 1: val MAE   1890.8 | {'trial': 1, 'val_MAE': 1890.8, 'best_iter': 932, 'learning_rate': 0.05, 'num_leaves': 31, 'min_child_samples': 100, 'subsample': 0.7, 'colsample_bytree': 0.6}
+  trial 2: val MAE   1891.0 | {'trial': 2, 'val_MAE': 1891.0, 'best_iter': 569, 'learning_rate': 0.03, 'num_leaves': 255, 'min_child_samples': 100, 'subsample': 1.0, 'colsample_bytree': 1.0}
+  trial 3: val MAE   1890.7 | {'trial': 3, 'val_MAE': 1890.7, 'best_iter': 320, 'learning_rate': 0.05, 'num_leaves': 127, 'min_child_samples': 20, 'subsample': 1.0, 'colsample_bytree': 0.8}
+  trial 4: val MAE   1876.2 | {'trial': 4, 'val_MAE': 1876.2, 'best_iter': 1402, 'learning_rate': 0.03, 'num_leaves': 63, 'min_child_samples': 20, 'subsample': 1.0, 'colsample_bytree': 1.0}
+  trial 5: val MAE   1871.9 | {'trial': 5, 'val_MAE': 1871.9, 'best_iter': 874, 'learning_rate': 0.03, 'num_leaves': 63, 'min_child_samples': 200, 'subsample': 0.8, 'colsample_bytree': 0.8}
+  trial 6: val MAE   1878.4 | {'trial': 6, 'val_MAE': 1878.4, 'best_iter': 1476, 'learning_rate': 0.03, 'num_leaves': 31, 'min_child_samples': 20, 'subsample': 0.8, 'colsample_bytree': 1.0}
+  trial 7: val MAE   1866.0 | {'trial': 7, 'val_MAE': 1866.0, 'best_iter': 771, 'learning_rate': 0.02, 'num_leaves': 255, 'min_child_samples': 200, 'subsample': 0.7, 'colsample_bytree': 0.8}
+best: {'trial': 7, 'val_MAE': 1866.0, 'best_iter': 771, 'learning_rate': 0.02, 'num_leaves': 255, 'min_child_samples': 200, 'subsample': 0.7, 'colsample_bytree': 0.8} | saved lgbm, lgbm_actualwx
+test origins: 358 | scored hours: 8592
+  SARIMAX(1, 1, 1): AIC -102730.0 (7s)
+  SARIMAX(2, 1, 1): AIC -102904.5 (13s)
+  SARIMAX(2, 1, 2): AIC -103879.0 (32s)
+saved sarimax
+saved sarimax_actualwx
