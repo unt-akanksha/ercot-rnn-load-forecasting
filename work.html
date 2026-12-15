@@ -74,7 +74,7 @@
 
 <script>
 // ---- Edit the data below; the page renders from it. Only real numbers from command output. ----
-const UPDATED = "2026-12-07";
+const UPDATED = "2026-12-14";
 
 const DATA = [
   ["Source", "EIA Open Data API v2, Hourly Electric Grid Monitor (Form EIA-930)"],
@@ -172,6 +172,9 @@ const STEPS = [
   { n: 23, date: "2026-12-06", step: "Make every report number traceable to the submitted notebook", status: "done",
     findings: "The rubric does not ask for earlier tuning or iterations (the report instructions say to keep dead ends short), but some report numbers came from early checks or one-off calculations outside the notebook. User chose: trim the early-check numbers, add a notebook cell for the rest. Report: removed the raw-MWh check figures (90% under-forecast, 1,874 MWh bias), the preliminary weather experiment (45%/57%), and the AIC order-selection claim for SARIMAX (now points to the §5.5 residual checks); notebook §8 comment changed to match. Notebook §11.4: new display-only cell printing peak-hour forecasts (GRU 94,034, ERCOT 88,725, LightGBM 84,642 vs actual 91,075), peak-week MAE 20 to 25 July (1,452.7 vs 1,152.3), GRU beat ERCOT on 92 of 357 days, worst GRU day 26 Jan (68,468 / 79,768 / 76,688), 50,897 training windows and 364 validation origins, and the 2019 to 2025 curve shift (+11,994 MWh, +9,742 to +15,041). All match the report. 67 cells, 0 errors; results.json and all figures byte-identical. Note: run the notebook with nbclient from .venv; jupyter nbconvert picked up a different kernel Python. Package and report rebuilt. Dec 7: final reference check (all 28 cited, APA 7 in-text style correct); fixed two APA details (alphabetical order of a two-work citation in §1.2; Luong citation in §4.5); report rebuilt. Final check against the report instructions and rubric: front page (title, author, abstract), table of contents, references, 1-inch margins, double spacing, 5 charts, all tables and charts embedded all confirmed. Fixed: title 14 pt and three Courier New file names in Appendix A changed to Times 12; added an 'Input variables and why they were chosen' paragraph in §4.1 (rubric: why variables were selected). 36 pages.",
     out: "notebook §11.4; <code>submission/Tiwari_ERCOT_Code.zip</code>, <code>Tiwari_ERCOT_Final_Report.docx</code>" },
+  { n: 24, date: "2026-12-14", step: "Publish to GitHub (portfolio)", status: "done",
+    findings: "Public repo unt-akanksha/ercot-rnn-load-forecasting: final notebook, all development scripts (iterations 1–8), saved results and predictions, figures, report (PDF and Word), decisions log, and a portfolio README with results and the iteration history. Not published: data files (project rule; README explains how to download), .env, submission media, CLAUDE.md. Commits use the GitHub no-reply email. Scanned for the API key before pushing: none found.",
+    out: "<code>README.md</code>, <code>report/</code>, https://github.com/unt-akanksha/ercot-rnn-load-forecasting" },
 ];
 
 // status: planned | in-progress | done | blocked
